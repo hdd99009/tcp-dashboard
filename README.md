@@ -24,6 +24,6 @@
 下载本仓库的 `tcp.sh` 到你的服务器上，赋予执行权限后直接使用 root 权限运行：
 
 ```bash
-wget [https://raw.githubusercontent.com/hdd99009/tcp-dashboard/local-static/tcp.sh](https://raw.githubusercontent.com/hdd99009/tcp-dashboard/local-static/tcp.sh)
+wget https://raw.githubusercontent.com/hdd99009/tcp-dashboard/local-static/tcp.sh
 chmod +x tcp.sh
 sudo bash tcp.sh
