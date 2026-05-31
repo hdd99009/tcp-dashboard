@@ -1,7 +1,7 @@
 # TCP Network Tuning Dashboard (Local Static Edition)
 
 > **致谢与声明 (Credits)**
-> 本项目 Fork 自 [@666shen] 的优秀开源项目 [https://github.com/666shen/tcp-dashboard]。原作者在 TCP 拥塞控制、网卡多队列 (RPS/RSS) 以及大流量并发调优方面的底层逻辑非常硬核且专业。在此向原作者的辛勤开源与技术分享表示感谢！
+> 本项目 Fork 自 [@666shen] 的优秀开源项目 https://github.com/666shen/tcp-dashboard 。原作者在 TCP 拥塞控制、网卡多队列 (RPS/RSS) 以及大流量并发调优方面的底层逻辑非常硬核且专业。在此向原作者的辛勤开源与技术分享表示感谢！
 
 ## 为什么会有这个分支？
 
