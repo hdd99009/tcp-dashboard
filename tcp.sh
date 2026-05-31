@@ -27,60 +27,8 @@ draw_line() {
     echo -e "\${YELLOW}--------------------------------------------------\${NC}"
 }
 
-# ==================================================
-# --- 1. 自动安装与快捷键设置 (精准识别管道) ---
-# ==================================================
-if [ "\$_ != \$SCRIPT_PATH" ] && [ "\$0" != "\$SCRIPT_PATH" ]; then
-    echo -e "\${YELLOW}>>> 正在安装脚本到本地系统...\${NC}"
-    mkdir -p /usr/local/bin
-    
-    # 从你的 CF 域名下载物理文件
-    curl -sL "tcp.vpsing.de" -o "\$SCRIPT_PATH"
-    chmod +x "\$SCRIPT_PATH"
 
-    # 创建快捷命令 t
-    if [ ! -f "\$SHORTCUT_PATH" ] || [ ! -L "\$SHORTCUT_PATH" ]; then
-        ln -sf "\$SCRIPT_PATH" "\$SHORTCUT_PATH"
-        echo -e "\${GREEN}✅ 快捷命令 't' 已创建，以后在任意地方输入 t 即可打开面板。\${NC}"
-    fi
 
-    # 核心：立刻切断管道，转为本地物理路径执行
-    exec bash "\$SCRIPT_PATH"
-    exit 0
-fi
-
-# ==================================================
-# --- 2. 脚本维护模块 (在线更新与完全卸载) ---
-# ==================================================
-check_update() {
-    printf "\${YELLOW}正在同步最新脚本...\${NC}\\n"
-    curl -sL "tcp.vpsing.de" -o "\$SCRIPT_PATH.tmp"
-    if [ \$? -eq 0 ]; then
-        mv "\$SCRIPT_PATH.tmp" "\$SCRIPT_PATH"
-        chmod +x "\$SCRIPT_PATH"
-        printf "\${GREEN}脚本更新成功！正在重新载入...\${NC}\\n"
-        sleep 1
-        exec bash "\$SCRIPT_PATH"
-    else
-        printf "\${RED}更新失败，请检查网络。\${NC}\\n"
-    fi
-}
-
-uninstall_script() {
-    echo -e "\\n\${RED}>>> 正在准备完全卸载脚本与快捷键...\${NC}"
-    read -p "确定要卸载吗？(这也会同时回退所有网络优化设置) [y/N]: " confirm
-    if [[ "\$confirm" =~ ^[Yy]$ ]]; then
-        echo -e "\${YELLOW}正在恢复网络默认设置...\${NC}"
-        rollback_tcp_tune &>/dev/null
-        rm -f "\$SHORTCUT_PATH"
-        rm -f "\$SCRIPT_PATH"
-        echo -e "\${GREEN}✅ 卸载成功！网络已恢复，脚本与快捷键 't' 已从系统中移除。\${NC}\\n"
-        exit 0
-    else
-        echo -e "\${GREEN}已取消卸载。\${NC}"
-        sleep 1
-    fi
-}
 
 # ==================================================
 # --- 3. TCP 深度调优功能模块 ---
@@ -435,22 +383,18 @@ while true; do
     echo -e "  3. 生产级内核调优         -> \$status_sysctl  :[支撑 6w+ 并发连接，防止队列溢出]"
     echo -e "  4. 网卡多队列均衡         -> \$status_nic  :[消除单核 CPU 瓶颈，平摊全核负载]"
     echo -e "  5. 一键回退到默认设置     -> [清理所有独立调优配置文件]"
-    echo -e "  6. 检查并强制同步更新脚本"
-    echo -e "  7. 彻底卸载面板脚本"
     echo -e "  0. 退出脚本"
     draw_line
     echo -e "当前状态: 算法: \${GREEN}\$(sysctl -n net.ipv4.tcp_congestion_control)\${NC} | 句柄: \${GREEN}\$(ulimit -n)\${NC}"
     draw_line
     
-    read -p "请选择数字 [0-7]: " t_opt
+    read -p "请选择数字 [0-5]: " t_opt
     case "\$t_opt" in
     1) set_ipv4_priority ;;
     2) enable_bbr_tune ;;
     3) smart_tune_tcp_tune ;;
     4) optimize_nic_tune ;;
     5) rollback_tcp_tune && read -p "按回车返回..." ;;
-    6) check_update ;;
-    7) uninstall_script ;;
     0) exit 0 ;;
     *) echo -e "\${RED}输入错误，请输入正确数字！\${NC}" && sleep 1 ;;
     esac
